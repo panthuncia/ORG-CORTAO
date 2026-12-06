@@ -1,0 +1,47 @@
+# ORGCORTAO
+
+[CORTAO](https://github.com/theagentd/CORTAO) screen-space ambient occlusion for OpenRenderGraph hosts. It produces a
+world-space bent normal and the visibility from the host's linear depth and normals.
+
+`ORGCORTAO::CORTAO` has one entry point, `cortao::AddPasses(graph, options)` (`include/CORTAO/Cortao.h`). It registers three
+resources (`cortao::res`) and builds three compute passes into the graph, in order:
+
+1. **Prepass:** packs linear depth and the normal into one `R32_UINT` per pixel, up to 8 mips. It also uploads the frame's constants.
+2. **Main pass:** traces the occlusion rays, with 4 to 32 samples per pixel (`cortao::kSampleCounts`).
+3. **Filter:** a depth- and normal-aware blur into `Cortao::OutputAO` (`R8G8B8A8_SNORM`: rgb the bent normal, a the visibility).
+
+The host gives the passes, through `cortao::Options`:
+
+- a module host, whose `IModulePipelineService` the passes declare their pipelines through;
+- the render size and the sample count, both fixed for the graph;
+- the names of its linear depth and normal resources;
+- each frame's view (`cortao::Frame`): its matrices, near plane, size and frame number, and whether an upscaler accumulates frames;
+- optionally, the tuning (`cortao::Parameters`), read once a frame.
+
+CORTAO has no temporal filter. While an upscaler accumulates, the noise changes every frame. Without one, the noise is fixed and
+the filter uses its larger kernel.
+
+## Shaders
+
+The host compiles the shaders at run time. `cortao_stage_module_shaders(<target> <dir>)` stages them into `<dir>`, which the host
+registers as the `CortaoShaders/` include prefix:
+
+- the entry shaders go at the root;
+- the vendored CORTAO pass headers go in `CORTAO/`.
+
+The shaders include the module ABI, `ORGModuleServices/Modules/orgModuleAbi.hlsli`, and nothing of the host's.
+
+`CortaoModuleBoundaryAudit` (ctest) fails if a file here includes a host's header or names a host resource.
+
+## Building
+
+Build it as a subdirectory of a host that already has `OpenRenderGraph::OpenRenderGraph` and
+`ORGModuleServices::ORGModuleServices`, or on its own:
+
+```powershell
+cmake -S . -B build -DORGCORTAO_OPENRENDERGRAPH_DIR=<OpenRenderGraph> -DORGCORTAO_MODULE_SERVICES_DIR=<ORGModuleServices>
+```
+
+## License
+
+`third_party/CORTAO` is the CORTAO reference implementation v1.0.3, MIT-licensed, by Daniel Isheden (see its `LICENSE`).
