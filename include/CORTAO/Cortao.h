@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <optional>
 #include <string>
@@ -18,6 +19,9 @@ namespace org { struct IHostExecutionData; }
 namespace org::modules { class IModuleHost; }
 
 namespace cortao {
+
+// The prefix the module's shaders are named and included under: its shader root.
+inline constexpr std::string_view kShaderPrefix = "CortaoShaders/";
 
 // The resources AddPasses registers, all at the render size:
 // - PackedData, R32_UInt with mips: linear depth with a packed normal in its low bits (mips 0 to 7 at most).
@@ -78,6 +82,9 @@ struct Frame {
 struct Options {
     // Required. The host's module services: the passes declare their pipelines through its IModulePipelineService.
     org::modules::IModuleHost* host = nullptr;
+    // The folder the host staged the module's shaders in (cortao_stage_module_shaders), which the module registers as its shader root (kShaderPrefix)
+    // with the host's pipeline service. Empty: the host registered the root itself.
+    std::filesystem::path shaderDirectory;
     // The size the resources are made at.
     DirectX::XMUINT2 renderSize{ 1u, 1u };
     // Samples per pixel, one of kSampleCounts (others take the closest). Fixed for the graph: it is a pipeline define.

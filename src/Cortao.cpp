@@ -431,6 +431,7 @@ void AddPasses(org::RenderGraph& graph, const Options& options) {
     Shared shared;
     shared.pipelines = options.host ? options.host->GetService<org::modules::IModulePipelineService>() : nullptr;
     if (!shared.pipelines) throw std::invalid_argument("cortao::AddPasses needs a module host with an IModulePipelineService");
+    org::modules::RegisterModuleShaderRoot(*shared.pipelines, kShaderPrefix, options.shaderDirectory, { "cortao::" });
     if (!options.frame) throw std::invalid_argument("cortao::AddPasses needs a frame function");
     if (options.linearDepth.empty() || options.normals.empty()) {
         throw std::invalid_argument("cortao::AddPasses needs the names of the host's linear depth and normals");

@@ -23,8 +23,9 @@ the filter uses its larger kernel.
 
 ## Shaders
 
-The host compiles the shaders at run time. `cortao_stage_module_shaders(<target> <dir>)` stages them into `<dir>`, which the host
-registers as the `CortaoShaders/` include prefix:
+The host compiles the shaders at run time. `cortao_stage_module_shaders(<target> <dir>)` stages them into `<dir>`, which the module
+registers as its shader root, the `CortaoShaders/` include prefix (`cortao::kShaderPrefix`), when the host passes `<dir>` as
+`Options::shaderDirectory`:
 
 - the entry shaders go at the root;
 - the vendored CORTAO pass headers go in `CORTAO/`.
