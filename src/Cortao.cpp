@@ -101,7 +101,7 @@ org::modules::ComputePipelineDesc Pipeline(const wchar_t* path, const wchar_t* e
 
 std::shared_ptr<org::Buffer> CreateConstantBuffer() {
     constexpr uint32_t size = (sizeof(Constants) + 255u) & ~255u;
-    auto buffer = org::Buffer::CreateShared(rhi::HeapType::DeviceLocal, size, false);
+    auto buffer = org::Buffer::CreateShared(rhi::ContentLifetime::Persistent, rhi::HeapType::DeviceLocal, size, false);
     buffer->SetName("CORTAO constants");
     org::BufferBase::DescriptorRequirements views{};
     views.createCBV = true;
@@ -113,7 +113,7 @@ std::shared_ptr<org::Buffer> CreateConstantBuffer() {
 
 std::shared_ptr<org::Buffer> CreateTableBuffer(size_t words, const char* name) {
     auto buffer = org::Buffer::CreateUnmaterializedStructuredBuffer(
-        static_cast<uint32_t>(words), sizeof(uint32_t), false, false, false, rhi::HeapType::DeviceLocal);
+        rhi::ContentLifetime::Persistent, static_cast<uint32_t>(words), sizeof(uint32_t), false, false, false, rhi::HeapType::DeviceLocal);
     buffer->Materialize();
     buffer->SetName(name);
     return buffer;
@@ -121,6 +121,7 @@ std::shared_ptr<org::Buffer> CreateTableBuffer(size_t words, const char* name) {
 
 std::shared_ptr<org::PixelBuffer> CreateTexture(DirectX::XMUINT2 size, rhi::Format format, bool mips, const char* name) {
     org::TextureDescription desc;
+    desc.contentLifetime = rhi::ContentLifetime::Transient;
     desc.arraySize = 1;
     desc.channels = format == rhi::Format::R8G8B8A8_SNorm ? 4 : 1;
     desc.isCubemap = false;
