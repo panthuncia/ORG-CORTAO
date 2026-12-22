@@ -2,7 +2,7 @@
 
 // CORTAO screen-space ambient occlusion (https://github.com/theagentd/CORTAO, MIT) for OpenRenderGraph hosts: a prepass, the
 // main pass and a filter pass, which read the host's linear depth and normals and write a world-space bent normal and the
-// visibility (cortao::res::OutputAO).
+// visibility (org::cortao::res::OutputAO).
 
 #include <array>
 #include <cstdint>
@@ -18,7 +18,7 @@ namespace org { class RenderGraph; }
 namespace org { struct IHostExecutionData; }
 namespace org::modules { class IModuleHost; }
 
-namespace cortao {
+namespace org::cortao {
 
 // The prefix the module's shaders are named and included under: its shader root.
 inline constexpr std::string_view kShaderPrefix = "CortaoShaders/";
@@ -104,4 +104,4 @@ struct Options {
 // std::invalid_argument when the host offers no pipeline service, or no frame function or input name is given.
 void AddPasses(org::RenderGraph& graph, const Options& options);
 
-} // namespace cortao
+} // namespace org::cortao

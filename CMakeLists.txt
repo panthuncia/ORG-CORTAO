@@ -1,7 +1,7 @@
 # ORGCORTAO: CORTAO screen-space ambient occlusion for OpenRenderGraph hosts. This directory is the root of the ORG-CORTAO
 # repository: it builds as a subdirectory of a host (BasicRenderer adds it) or on its own.
 #
-# Target ORGCORTAO::CORTAO: cortao::AddPasses (CORTAO/Cortao.h) registers the module's resources and builds its three passes
+# Target ORGCORTAO::CORTAO: cortao::AddPasses (ORGCORTAO/Cortao.h) registers the module's resources and builds its three passes
 # into a graph. Its C++ includes OpenRenderGraph, ORGModuleServices, its own headers and the vendored CORTAO reference
 # (third_party/CORTAO); its shaders include each other and the module ABI (ORGModuleServices/). What it asks of the host comes
 # through cortao::Options: a module host (pipelines), the names of the host's linear depth and normals, and each frame's view.
@@ -22,7 +22,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 endif()
 
 add_library(ORGCORTAO STATIC
-    include/CORTAO/Cortao.h
+    include/ORGCORTAO/Cortao.h
     src/Cortao.cpp
     src/CortaoFrameCheck.h
     src/CortaoLookupTables.cpp

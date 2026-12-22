@@ -7,7 +7,7 @@
 #include "CORTAOBentNormalLookupTable16Rays.h"
 #include "CORTAOOccluderLookupTable16Rays.h"
 
-namespace cortao::detail {
+namespace org::cortao::detail {
 
 namespace {
 

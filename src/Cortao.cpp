@@ -1,4 +1,4 @@
-#include <CORTAO/Cortao.h>
+#include <ORGCORTAO/Cortao.h>
 
 #include <algorithm>
 #include <array>
@@ -31,7 +31,7 @@
 #include "Resources/Buffers/Buffer.h"
 #include "Resources/PixelBuffer.h"
 
-namespace cortao {
+namespace org::cortao {
 namespace {
 
 using enum org::modules::abi::MiscUintRootConstant;
@@ -451,4 +451,4 @@ void AddPasses(org::RenderGraph& graph, const Options& options) {
     graph.BuildPass<FilterPass>(std::string(kFilterPassName), shared);
 }
 
-} // namespace cortao
+} // namespace org::cortao

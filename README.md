@@ -3,7 +3,7 @@
 [CORTAO](https://github.com/theagentd/CORTAO) screen-space ambient occlusion for OpenRenderGraph hosts. It produces a
 world-space bent normal and the visibility from the host's linear depth and normals.
 
-`ORGCORTAO::CORTAO` has one entry point, `cortao::AddPasses(graph, options)` (`include/CORTAO/Cortao.h`). It registers three
+`ORGCORTAO::CORTAO` has one entry point, `cortao::AddPasses(graph, options)` (`include/ORGCORTAO/Cortao.h`). It registers three
 resources (`cortao::res`) and builds three compute passes into the graph, in order:
 
 1. **Prepass:** packs linear depth and the normal into one `R32_UINT` per pixel, up to 8 mips. It also uploads the frame's constants.

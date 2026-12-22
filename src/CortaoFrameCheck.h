@@ -8,9 +8,9 @@
 
 #include <spdlog/spdlog.h>
 
-#include <CORTAO/Cortao.h>
+#include <ORGCORTAO/Cortao.h>
 
-namespace cortao::detail {
+namespace org::cortao::detail {
 
 using FrameFunction = std::function<std::optional<Frame>(const org::IHostExecutionData*)>;
 
@@ -31,4 +31,4 @@ inline FrameFunction FramesOfSize(FrameFunction frame, DirectX::XMUINT2 size) {
     };
 }
 
-} // namespace cortao::detail
+} // namespace org::cortao::detail
