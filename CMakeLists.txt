@@ -10,16 +10,21 @@ cmake_minimum_required(VERSION 3.21)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(ORGCORTAO LANGUAGES C CXX)
     enable_testing()
-    # Standalone, OpenRenderGraph and ORGModuleServices come from source trees.
-    set(ORGCORTAO_OPENRENDERGRAPH_DIR "${CMAKE_CURRENT_LIST_DIR}/external/OpenRenderGraph" CACHE PATH "OpenRenderGraph source tree")
-    set(ORGCORTAO_MODULE_SERVICES_DIR "${CMAKE_CURRENT_LIST_DIR}/external/ORGModuleServices" CACHE PATH "ORGModuleServices source tree")
-    if(NOT TARGET OpenRenderGraph::OpenRenderGraph)
-        add_subdirectory("${ORGCORTAO_OPENRENDERGRAPH_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/_deps/OpenRenderGraph")
-    endif()
-    if(NOT TARGET ORGModuleServices::ORGModuleServices)
-        add_subdirectory("${ORGCORTAO_MODULE_SERVICES_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/_deps/ORGModuleServices")
-    endif()
 endif()
+
+# OpenRenderGraph and ORGModuleServices: the host's targets, or the source trees ORG_OPENRENDERGRAPH_DIR and ORG_MODULE_SERVICES_DIR
+# name (the same two variables for every ORG module).
+if(NOT TARGET ORGModuleServices::ORGModuleServices)
+    set(ORG_MODULE_SERVICES_DIR "" CACHE PATH "ORGModuleServices source tree")
+    if(NOT EXISTS "${ORG_MODULE_SERVICES_DIR}/cmake/OrgModule.cmake")
+        message(FATAL_ERROR "ORGCORTAO needs ORGModuleServices, and there is no target ORGModuleServices::ORGModuleServices. Either add "
+            "OpenRenderGraph and ORGModuleServices to the build before ORGCORTAO, or set ORG_MODULE_SERVICES_DIR to its source tree "
+            "(https://github.com/panthuncia/ORGModuleServices); it is \"${ORG_MODULE_SERVICES_DIR}\".")
+    endif()
+    set(ORG_MODULE_SERVICES_CMAKE_DIR "${ORG_MODULE_SERVICES_DIR}/cmake")
+endif()
+include("${ORG_MODULE_SERVICES_CMAKE_DIR}/OrgModule.cmake")
+org_module_dependencies(ORGCORTAO)
 
 add_library(ORGCORTAO STATIC
     include/ORGCORTAO/Cortao.h
@@ -56,29 +61,16 @@ set(CORTAO_REFERENCE_SHADER_FILES
     "${CMAKE_CURRENT_LIST_DIR}/third_party/CORTAO/CORTAOPrepass.h")
 target_sources(ORGCORTAO PRIVATE ${CORTAO_SHADER_FILES} ${CORTAO_REFERENCE_SHADER_FILES})
 set_source_files_properties(${CORTAO_SHADER_FILES} ${CORTAO_REFERENCE_SHADER_FILES} PROPERTIES HEADER_FILE_ONLY ON)
-# Global properties, because hosts call cortao_stage_module_shaders from their own directories.
-set_property(GLOBAL PROPERTY CORTAO_SHADER_FILES ${CORTAO_SHADER_FILES})
-set_property(GLOBAL PROPERTY CORTAO_REFERENCE_SHADER_FILES ${CORTAO_REFERENCE_SHADER_FILES})
+org_module_shader_files(Cortao "" ${CORTAO_SHADER_FILES})
+org_module_shader_files(Cortao "CORTAO" ${CORTAO_REFERENCE_SHADER_FILES})
 
 # cortao_stage_module_shaders(<target> <stage dir>): stages the shaders into <stage dir> before <target> builds.
 function(cortao_stage_module_shaders target stage_dir)
-    get_property(CORTAO_SHADER_FILES GLOBAL PROPERTY CORTAO_SHADER_FILES)
-    get_property(CORTAO_REFERENCE_SHADER_FILES GLOBAL PROPERTY CORTAO_REFERENCE_SHADER_FILES)
-    string(MAKE_C_IDENTIFIER "${target}" _id)
-    set(_stamp "${CMAKE_CURRENT_BINARY_DIR}/${_id}_CortaoShaders.stamp")
-    add_custom_command(
-        OUTPUT "${_stamp}"
-        COMMAND "${CMAKE_COMMAND}" -E make_directory "${stage_dir}/CORTAO"
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${CORTAO_SHADER_FILES} "${stage_dir}"
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${CORTAO_REFERENCE_SHADER_FILES} "${stage_dir}/CORTAO"
-        COMMAND "${CMAKE_COMMAND}" -E touch "${_stamp}"
-        DEPENDS ${CORTAO_SHADER_FILES} ${CORTAO_REFERENCE_SHADER_FILES}
-        COMMENT "Staging the CORTAO module's shaders for ${target}"
-        VERBATIM)
-    add_custom_target(${_id}_CortaoShaders DEPENDS "${_stamp}")
-    add_dependencies(${target} ${_id}_CortaoShaders)
+    org_module_stage_shaders(Cortao "${target}" "${stage_dir}")
 endfunction()
 
-# The boundary: nothing here includes a host's headers or names a host resource.
-add_test(NAME CortaoModuleBoundaryAudit
-    COMMAND "${CMAKE_COMMAND}" "-DCORTAO_MODULE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/cmake/CortaoModuleBoundaryAudit.cmake")
+# The boundary: nothing here includes a host's or another module's headers, or names a host resource.
+org_module_switch(ORGCORTAO_BUILD_TESTS "Build ORGCORTAO's tests")
+if(ORGCORTAO_BUILD_TESTS)
+    org_module_boundary_audit(CortaoModuleBoundaryAudit INCLUDE_PREFIX ORGCORTAO/ SHADER_PREFIXES CortaoShaders/ ORGModuleServices/)
+endif()

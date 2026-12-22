@@ -41,8 +41,15 @@ Build it as a subdirectory of a host that already has `OpenRenderGraph::OpenRend
 `ORGModuleServices::ORGModuleServices`, or on its own:
 
 ```powershell
-cmake -S . -B build -DORGCORTAO_OPENRENDERGRAPH_DIR=<OpenRenderGraph> -DORGCORTAO_MODULE_SERVICES_DIR=<ORGModuleServices>
+cmake -S . -B build -DORG_MODULE_SERVICES_DIR=<ORGModuleServices> -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 ```
+
+OpenRenderGraph, BasicRHI, BasicTelemetry and tree-sitter-hlsl are looked for beside ORGModuleServices. When they are elsewhere, name them with
+`ORG_OPENRENDERGRAPH_DIR`, `ORG_BASICRHI_DIR`, `ORG_BASIC_TELEMETRY_DIR` and `ORG_MODULE_SERVICES_TREE_SITTER_HLSL_DIR`. These variables are the same
+for every ORG module, and work in a host's build too. All of them are at `https://github.com/panthuncia/<name>`. Their packages, as vcpkg names them: spdlog,
+flecs, boost-container-hash, directxmath, directx-headers, vulkan-headers (also with the Vulkan backend off), tracy, tbb and tree-sitter.
+
+`ORGCORTAO_BUILD_TESTS` builds the tests: on by default on its own, off in a host.
 
 ## License
 
