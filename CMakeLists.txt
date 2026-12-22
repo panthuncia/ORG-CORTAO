@@ -24,6 +24,7 @@ endif()
 add_library(ORGCORTAO STATIC
     include/CORTAO/Cortao.h
     src/Cortao.cpp
+    src/CortaoFrameCheck.h
     src/CortaoLookupTables.cpp
     src/CortaoLookupTables.h
     third_party/CORTAO/CORTAOBentNormalLookupTable16Rays.h

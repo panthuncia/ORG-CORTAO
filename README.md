@@ -13,7 +13,8 @@ resources (`cortao::res`) and builds three compute passes into the graph, in ord
 The host gives the passes, through `cortao::Options`:
 
 - a module host, whose `IModulePipelineService` the passes declare their pipelines through;
-- the render size and the sample count, both fixed for the graph;
+- the render size and the sample count, both fixed for the graph. A frame of another size is skipped, with one error in the log:
+  rebuild the graph when the render size changes;
 - the names of its linear depth and normal resources;
 - each frame's view (`cortao::Frame`): its matrices, near plane, size and frame number, and whether an upscaler accumulates frames;
 - optionally, the tuning (`cortao::Parameters`), read once a frame.

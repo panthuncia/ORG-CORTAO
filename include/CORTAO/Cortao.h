@@ -72,7 +72,7 @@ struct Frame {
     DirectX::XMFLOAT4X4 jitteredProjection{}; // Its off-centre (jitter) terms in [2][0] and [2][1].
     DirectX::XMFLOAT4X4 projectionInverse{};
     float zNear = 0.1f;
-    DirectX::XMUINT2 renderSize{ 1u, 1u };
+    DirectX::XMUINT2 renderSize{ 1u, 1u }; // Must be Options::renderSize.
     uint64_t frameNumber = 0;
     // Whether an upscaler accumulates frames. CORTAO has no temporal filter of its own: the noise moves every frame only while
     // one does, and without one the filter takes its larger kernel.
@@ -85,7 +85,8 @@ struct Options {
     // The folder the host staged the module's shaders in (cortao_stage_module_shaders), which the module registers as its shader root (kShaderPrefix)
     // with the host's pipeline service. Empty: the host registered the root itself.
     std::filesystem::path shaderDirectory;
-    // The size the resources are made at.
+    // The size the resources are made at: a change of it needs a new graph. The passes skip a frame of another size, leaving the
+    // output as it was, and log an error the first time.
     DirectX::XMUINT2 renderSize{ 1u, 1u };
     // Samples per pixel, one of kSampleCounts (others take the closest). Fixed for the graph: it is a pipeline define.
     uint32_t sampleCount = kDefaultSampleCount;
@@ -93,7 +94,7 @@ struct Options {
     // more where nothing was drawn; mip 0 is read) and its world-space normals (xyz of a float4 texture).
     std::string linearDepth;
     std::string normals;
-    // Required. The frame a pass's host data (an update or preparation context's) is for; none skips the frame's constants.
+    // Required. The frame a pass's host data (an update or preparation context's) is for; none skips the frame.
     std::function<std::optional<Frame>(const org::IHostExecutionData*)> frame;
     // The tuning, read once a frame. No function keeps the defaults.
     std::function<Parameters()> parameters;

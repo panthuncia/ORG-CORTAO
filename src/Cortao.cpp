@@ -20,6 +20,7 @@
 #include <ORGModuleServices/Modules/RecordHelpers.h>
 
 #include "CORTAOParameters.h"
+#include "CortaoFrameCheck.h"
 #include "CortaoLookupTables.h"
 #include "Render/MemoryIntrospectionAPI.h"
 #include "Render/PassBuilders.h"
@@ -50,7 +51,7 @@ static_assert(offsetof(Constants, filter) == 112, "cortaoCommon.hlsli expects th
 static_assert(offsetof(Constants, view) == 128, "cortaoCommon.hlsli expects the view matrix at 128 bytes.");
 static_assert(sizeof(Constants) == 256, "cortaoCommon.hlsli expects 256 bytes of CORTAO constants.");
 
-using FrameFunction = std::function<std::optional<Frame>(const org::IHostExecutionData*)>;
+using detail::FrameFunction;
 
 // The prepass writes at most 8 mips (CORTAO's limit); a small target has fewer.
 uint32_t MipCount(DirectX::XMUINT2 resolution) {
@@ -437,7 +438,7 @@ void AddPasses(org::RenderGraph& graph, const Options& options) {
     if (options.linearDepth.empty() || options.normals.empty()) {
         throw std::invalid_argument("cortao::AddPasses needs the names of the host's linear depth and normals");
     }
-    shared.frame = options.frame;
+    shared.frame = detail::FramesOfSize(options.frame, options.renderSize);
     shared.constants = CreateConstantBuffer();
 
     graph.RegisterResource(res::PackedData, CreateTexture(options.renderSize, rhi::Format::R32_UInt, true, "CORTAO Packed Data"));
